@@ -281,6 +281,8 @@ textarea::placeholder, input::placeholder { color: #728197; }
 .section h2::before { content: ""; display: inline-block; vertical-align: -.1em; width: 5px; height: 1em; margin-right: 12px; border-radius: 5px; background: var(--primary); }
 .section h2 { font-size: 28px; letter-spacing: -.045em; font-weight: 800; }
 .section-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.social-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; }
+.section-title .social-links { justify-content: flex-end; row-gap: 8px; }
 .section-title a, .text-link, .blog, .footer-call, .site-footer address a { display: inline-flex; align-items: center; gap: 5px; }
 .section-title a, .text-link { font-size: 14px; font-weight: 650; color: #0b5e38; }
 .section a:hover, .site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -542,7 +544,7 @@ dialog input:not([type="checkbox"]), dialog textarea {
   .disclaimer { margin-block: 15px 26px; font-size: 12px; }
   .section h2 { font-size: 23px; }
   .section-title { display: block; }
-  .section-title a { margin-top: 8px; }
+  .section-title .social-links { justify-content: flex-start; margin-top: 8px; }
   .service-banner { margin-top: 18px; }
   .service-banner img { height: clamp(146px, 45vw, 210px); }
   .service-banner figcaption { font-size: 12px; }
