@@ -205,6 +205,9 @@ function loadWeight(text) {
   if (kg) return Number(kg[1]) / 1000;
 }
 
+const MULTI_VEHICLE_NOTICE = '복수 차종이 함께 입력되었습니다. 첫 번째 규격 기준으로 계산했으니 차종별 분리 견적 또는 전화 상담을 권장합니다.';
+const VEHICLE_SPEC = /소량|반\s*톤\s*(?:미만|이하)|0[.,]5\s*(?:톤|t)\s*미만|500\s*(?:kg|킬로)\s*미만|두\s*톤\s*반|이\s*점\s*오\s*톤|2\s*톤\s*반|(?<![가-힣])(?:한|일)\s*톤|(?<!\d)(?<!\d[.,])(?:2[.,]5|1(?:[.,]0)?)\s*(?:톤|ton|t)(?![a-z])/g;
+
 function vehicleFrom(text, weight) {
   if (/소량|반\s*톤\s*(?:미만|이하)|0[.,]5\s*(?:톤|t)\s*미만|500\s*(?:kg|킬로)\s*미만/.test(text)) return 'small';
   if (/두\s*톤\s*반|이\s*점\s*오\s*톤|2\s*톤\s*반/.test(text)) return '2.5t';
@@ -242,10 +245,13 @@ export function parseNaturalLanguageInquiry(value, photoCount = 0) {
 
   // 소운반용 1톤 표기는 주 운반 차량의 규격과 대수에서 제외.
   const mainLoad = text
-    .replace(/(?:1\s*(?:톤|t)\s*(?:차량|차)?\s*(?:으로\s*)?(?:소\s*운반|셔틀)|(?:소\s*운반|셔틀)(?:용)?\s*1\s*(?:톤|t))\s*(?:\d+\s*대)?/g, ' ')
-    .replace(/(?:\d+(?:[.,]\d+)?\s*(?:톤|t)|소량)\s*(?:차량|차|트럭)?\s*(?:(?:\d+|한|두|세|네)\s*대)?(?:는|은|가|이)?\s*(?:말고|대신|없이|아니고|아니라|제외)/g, ' ');
+    .replace(/(?:(?<!\d)(?<!\d[.,])(?:1\s*(?:톤|ton|t)|한\s*톤)\s*(?:차량|차)?\s*(?:(?:\d+|한|두|세|네)\s*대\s*)?(?:으로\s*)?(?:소\s*운반|셔틀)|(?:소\s*운반|셔틀)(?:용)?\s*(?:1\s*(?:톤|ton|t)|한\s*톤))\s*(?:\d+\s*대)?/g, ' ')
+    .replace(/(?:두\s*톤\s*반|이\s*점\s*오\s*톤|2\s*톤\s*반|(?:한|일)\s*톤|\d+(?:[.,]\d+)?\s*(?:톤|ton|t)|소량)\s*(?:차량|차|트럭)?\s*(?:(?:\d+|한|두|세|네)\s*대)?\s*(?:는|은|가|이)?\s*(?:말고|대신|없이|아니고|아니라|제외)/g, ' ');
+  const specs = new Set((mainLoad.match(VEHICLE_SPEC) || []).map(spec => vehicleFrom(spec, loadWeight(spec))));
+  const multiple = specs.size > 1;
+  if (multiple) reasons.push(MULTI_VEHICLE_NOTICE);
   const weight = loadWeight(mainLoad);
-  const vehicle = vehicleFrom(mainLoad, weight);
+  const vehicle = multiple ? specs.values().next().value : vehicleFrom(mainLoad, weight);
   if (vehicle) selected.vehicle = vehicle;
   const count = mainLoad.match(QUANTITY_RE);
   if (count) {
@@ -326,6 +332,7 @@ export function resolveInquiry(parsed, { formHint = {}, analysis, photoCount = 0
   const facts = [source, usedHint ? '빠른 선택 반영' : '', REGIONS[input.region].name, WASTE_TYPES[input.wasteType].name,
     VEHICLES[input.vehicle] + ' ' + input.quantity + unit, ...optionSummary(input)].filter(Boolean);
   const summary = [facts.join(' · '), siteTip(input)];
+  if (parsed.aiSummary?.includes(MULTI_VEHICLE_NOTICE)) summary.push(MULTI_VEHICLE_NOTICE);
   if (!analysis && photoCount > 0) summary.push(photoNotice(photoCount));
   return { input, aiSummary: summary.join('\n') };
 }

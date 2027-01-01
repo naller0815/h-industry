@@ -222,6 +222,7 @@ let ollamaLabel = '로컬 AI(gemma3:4b · 0원) 분석';
 async function checkService() {
   try {
     const status = await request('health', null, AbortSignal.timeout(2500));
+    if (status.ok !== true) return null;
     if (status.aiProvider === 'ollama') {
       if (status.ollamaModel) ollamaLabel = `로컬 AI(${status.ollamaModel} · 0원) 분석`;
       return 'ollama';
@@ -230,8 +231,18 @@ async function checkService() {
   } catch { /* 정적 호스팅 또는 일시적인 연결 실패 */ }
   return null;
 }
-let service, retryTimer;
+let service, retryTimer, probing = false, currentProvider;
+function updateAnalyzeLabel() {
+  if (!pendingAnalysis) $('analyze').querySelector('span').textContent =
+    currentProvider === null ? '설명으로 가견적 계산' : 'AI 가견적서 만들기';
+}
 function showProvider(provider) {
+  currentProvider = provider;
+  updateAnalyzeLabel();
+  if (!provider) {
+    $('analysis-mode').textContent = '입력한 설명만으로 가견적을 계산합니다. 사진은 미리보기 전용이며 전송되지 않습니다. 상담 시 문자에 직접 첨부해 주세요.';
+    return;
+  }
   if (provider === 'ollama') {
     $('analysis-mode').textContent = ollamaLabel + '을 위해 설명과 사진을 서버에 전송합니다. 개인정보는 가려 주세요.';
     return;
@@ -241,9 +252,12 @@ function showProvider(provider) {
     : '기본 분석은 설명을 바탕으로 계산합니다. 사진은 여기서 미리 보고, 확정 상담 시 문자로 따로 보내 주세요.';
 }
 function probeService(attempt = 0) {
-  clearTimeout(retryTimer);
+  if (probing) return service;
+  probing = true;
   service = checkService().then(provider => {
+    probing = false;
     showProvider(provider);
+    if (provider) clearTimeout(retryTimer);
     if (!provider && attempt < 4) {
       retryTimer = setTimeout(() => probeService(attempt + 1), 15000 * 2 ** attempt);
     }
@@ -252,12 +266,16 @@ function probeService(attempt = 0) {
   return service;
 }
 probeService();
+function reconnectIfStatic() {
+  return currentProvider === null ? probeService(4) : service;
+}
+window.addEventListener('online', reconnectIfStatic);
 
 function cancelAnalysis() {
   pendingAnalysis?.abort();
   pendingAnalysis = undefined;
   $('analyze').disabled = readingPhotos;
-  $('analyze').querySelector('span').textContent = 'AI 가견적서 만들기';
+  updateAnalyzeLabel();
   for (const id of ['print', 'copy', 'contact', 'mobile-contact']) $(id).disabled = false;
   ai.setAttribute('aria-busy', 'false');
 }
@@ -377,8 +395,8 @@ ai.addEventListener('submit', async event => {
   event.preventDefault();
   if (readingPhotos || pendingAnalysis) return;
   const text = $('description').value.trim();
-  if (!text && !photos.length) {
-    $('ai-error').textContent = '현장 설명을 입력하거나 사진을 첨부해 주세요.';
+  if (!text && (!photos.length || currentProvider === null)) {
+    $('ai-error').textContent = currentProvider === null ? '현장 설명을 입력해 주세요. 사진은 상담 시 문자에 직접 첨부해 주세요.' : '현장 설명을 입력하거나 사진을 첨부해 주세요.';
     $('description').focus();
     return;
   }
@@ -394,7 +412,7 @@ ai.addEventListener('submit', async event => {
   const formHint = $('carry-quick').checked ? Object.fromEntries([...edited].map(key => [key, estimate.input[key]])) : {};
   let { input, aiSummary: comment } = resolveInquiry(parsed, { formHint, photoCount: photos.length });
   let mode = 'local', reason = '', advice = '';
-  const provider = (await service) || await probeService();
+  const provider = currentProvider === null ? null : await service;
   if (controller.signal.aborted) return;
   if (provider && (provider !== 'local' || !photos.length)) {
     const timeout = setTimeout(() => controller.abort(), provider === 'ollama' ? 30000 : 13000);
@@ -539,7 +557,7 @@ function showDraft(saved) {
 }
 
 $('contact').addEventListener('click', async () => {
-  serverAvailable = Boolean(await service);
+  serverAvailable = Boolean(await reconnectIfStatic());
   if ($('inquiry').open) return;
   if (!inquiry.elements.name.value) inquiry.elements.name.value = customer.name;
   if (!inquiry.elements.address.value) inquiry.elements.address.value = customer.address;
