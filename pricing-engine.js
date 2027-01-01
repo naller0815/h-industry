@@ -245,8 +245,8 @@ export function parseNaturalLanguageInquiry(value, photoCount = 0) {
 
   // 소운반용 1톤 표기는 주 운반 차량의 규격과 대수에서 제외.
   const mainLoad = text
-    .replace(/(?:(?<!\d)(?<!\d[.,])(?:1\s*(?:톤|ton|t)|한\s*톤)\s*(?:차량|차)?\s*(?:(?:\d+|한|두|세|네)\s*대\s*)?(?:으로\s*)?(?:소\s*운반|셔틀)|(?:소\s*운반|셔틀)(?:용)?\s*(?:1\s*(?:톤|ton|t)|한\s*톤))\s*(?:\d+\s*대)?/g, ' ')
-    .replace(/(?:두\s*톤\s*반|이\s*점\s*오\s*톤|2\s*톤\s*반|(?:한|일)\s*톤|\d+(?:[.,]\d+)?\s*(?:톤|ton|t)|소량)\s*(?:차량|차|트럭)?\s*(?:(?:\d+|한|두|세|네)\s*대)?\s*(?:는|은|가|이)?\s*(?:말고|대신|없이|아니고|아니라|제외)/g, ' ');
+    .replace(/(?:(?<!\d)(?<!\d[.,])(?:1\s*(?:톤|ton|t)|한\s*톤)\s*(?:차량|차)?\s*(?:(?:\d+|한|두|세|네)\s*대\s*)?(?:으?로\s*)?(?:소\s*운반|셔틀)|(?:소\s*운반|셔틀)(?:용)?\s*(?:1\s*(?:톤|ton|t)|한\s*톤))\s*(?:\d+\s*대)?/g, ' ')
+    .replace(/(?:두\s*톤\s*반|이\s*점\s*오\s*톤|2\s*톤\s*반|(?:한|일)\s*톤|\d+(?:[.,]\d+)?\s*(?:톤|ton|t)(?:\s*미만)?|소량|반\s*톤\s*(?:미만|이하)|500\s*(?:kg|킬로)\s*미만)\s*(?:차량|차|트럭)?\s*(?:(?:\d+|한|두|세|네)\s*대)?\s*(?:는|은|가|이)?\s*(?:말고|대신|없이|아니고|아니라|제외)/g, ' ');
   const specs = new Set((mainLoad.match(VEHICLE_SPEC) || []).map(spec => vehicleFrom(spec, loadWeight(spec))));
   const multiple = specs.size > 1;
   if (multiple) reasons.push(MULTI_VEHICLE_NOTICE);
