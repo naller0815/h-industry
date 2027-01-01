@@ -617,7 +617,7 @@ inquiry.addEventListener('submit', async event => {
     const result = await request('inquiries', payload, AbortSignal.timeout(9000));
     if (!result.id || result.quoteNumber !== payload.quoteNumber) throw new Error('Invalid receipt');
     showReceipt('견적 문의가 접수됐습니다.', '접수번호 ' + result.id.slice(0, 8).toUpperCase() +
-      ' · 상담 매일 07:00–20:00 (문자·온라인 24시 접수)\n사진은 필요 시 문자로 보내 주세요.');
+      '\n상담 매일 07:00–20:00 (문자·온라인 24시 접수)\n사진은 필요 시 문자로 보내 주세요.');
   } catch (error) {
     if (error.hint) $('save-error').textContent = error.hint;
     else showReceipt('온라인 접수를 확인하지 못했습니다.', '중복 접수를 피하려면 견적번호와 함께 전화나 문자로 접수 여부를 확인해 주세요.', text);

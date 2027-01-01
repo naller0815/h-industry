@@ -62,7 +62,7 @@ ul, ol { list-style: none; padding: 0; }
 .header-row, .site-nav, .brand, .header-call, .site-nav a { display: flex; align-items: center; }
 .header-row { height: 74px; justify-content: space-between; gap: 24px; }
 .brand { white-space: nowrap; gap: 9px; font-size: 23px; font-weight: 900; letter-spacing: -.058em; color: var(--dark); }
-.brand svg { flex: none; width: 40px; height: 40px; }
+.brand-mark { flex: none; object-fit: contain; background: #fff; border-radius: 8px; }
 .site-nav { height: 100%; gap: clamp(20px, 2.55vw, 42px); }
 .site-nav a { height: 100%; position: relative; gap: 3px; color: #274637; font-size: 15px; font-weight: 600; }
 .site-nav .icon { width: 16px; }
@@ -291,7 +291,7 @@ textarea::placeholder, input::placeholder { color: #728197; }
 }
 .service-banner img {
   display: block; width: 100%; height: clamp(180px, 26vw, 320px);
-  object-fit: cover; object-position: 85% 54%;
+  object-fit: cover; object-position: right 54%;
 }
 .service-banner figcaption {
   position: absolute; bottom: 24px; left: 24px; padding: 9px 16px;
@@ -299,7 +299,7 @@ textarea::placeholder, input::placeholder { color: #728197; }
   font-size: 15px; font-weight: 700;
 }
 .facts, .process ol { margin-top: 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.facts { text-wrap: balance; }
+.facts p { max-width: 13.5em; }
 .facts > div + div { padding-left: 25px; border-left: 1px solid var(--line); }
 .facts .icon { color: var(--primary); width: 32px; height: 32px; margin-bottom: 16px; }
 .facts h3, .process h3 { font-size: 18px; letter-spacing: -.034em; }
@@ -349,7 +349,7 @@ dialog input:not([type="checkbox"]), dialog textarea {
 #receipt { text-align: center; }
 #receipt-title { padding-block: 12px 2px; outline: none; }
 #receipt-body, #manual-copy p { color: var(--text); font-size: 15px; padding-bottom: 8px; }
-#receipt-body { white-space: pre-line; }
+#receipt-body { white-space: pre-line; text-wrap: balance; }
 #manual-copy p { margin-top: 14px; }
 #manual-copy textarea { font-size: 14px; }
 .toast {
@@ -366,12 +366,14 @@ dialog input:not([type="checkbox"]), dialog textarea {
   .counter button:not(:disabled):hover { color: var(--deep); }
 
 }
+@media (min-width: 375px) and (max-width: 620px), (min-width: 720px) and (max-width: 1130px) {
+  .facts p { max-width: none; text-wrap: balance; }
+}
 @media (max-width: 1130px) {
   :root { --pad: 21px; --gap: 18px; }
   .wrap { width: calc(100% - 52px); }
   .header-row { gap: 16px; height: 68px; }
   .brand { font-size: 20px; }
-  .brand svg { width: 38px; height: 38px; }
   .header-call { font-size: 18px; gap: 6px; }
   .site-nav { gap: 17px; }
   .site-nav a { font-size: 14px; }
@@ -482,7 +484,7 @@ dialog input:not([type="checkbox"]), dialog textarea {
   .wrap { width: calc(100% - 28px); }
   .site-header .wrap, .hero .wrap { width: calc(100% - 38px); }
   .brand { font-size: 19px; gap: 6px; }
-  .brand svg { width: 32px; height: 32px; }
+  .brand-mark { width: 32px; height: 32px; }
   .header-row { height: 58px; gap: 6px; }
   .header-call { font-size: 15px; }
   .header-call .icon { width: 17px; }
@@ -653,8 +655,8 @@ dialog input:not([type="checkbox"]), dialog textarea {
   .comment h3 { font-size: 10pt; }
   .comment p, .print-notice { font-size: 9pt; line-height: 1.45; color: #26384e; }
   .print-notice { margin-top: 3mm; }
-  .signature { display: flex !important; justify-content: flex-end; align-items: center; gap: 2mm; margin-top: 5mm; border-top: 1pt solid #172e49; padding-top: 3mm; font-size: 13pt; font-weight: 800; }
-  .signature svg { width: 9mm; height: 8mm; }
+  .signature { margin-top: 4mm; border-top: 1pt solid #172e49; padding-top: 2mm; font-size: 9pt; line-height: 1.5; }
+  .signature-heading { display: flex; align-items: center; gap: 2mm; margin-bottom: 1mm; font-size: 13pt; font-weight: 800; }
   .signature small { margin-right: auto; font-size: 9pt; font-weight: 500; }
   tr, .totals, .comment, .signature { break-inside: avoid; }
   .supplier { word-break: normal; }
