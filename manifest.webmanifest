@@ -1,0 +1,11 @@
+{
+  "name": "주식회사 에이치산업개발 AI 즉시 견적",
+  "short_name": "에이치 AI견적",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b5e38",
+  "icons": [
+    { "src": "./logo-jh.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}
